@@ -479,6 +479,7 @@ export class ICloudCalendarClient {
       ...(request.location === undefined ? {} : { location: request.location }),
       ...(request.description === undefined ? {} : { description: request.description }),
       ...(start.kind === 'date' || request.timeZone === undefined ? {} : { timeZone: request.timeZone }),
+      ...(request.alarms === undefined ? {} : { alarms: request.alarms }),
     })
     const url = `${calendar.url.replace(/\/$/, '')}/${encodeURIComponent(uid)}.ics`
     const response = await this.request('PUT', url, {

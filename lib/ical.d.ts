@@ -88,6 +88,8 @@ export interface BuildEventInput {
     description?: string;
     /** IANA zone for a timed event; without it the event is written in UTC. */
     timeZone?: string;
+    /** Reminder offsets in minutes before the start; rendered as one `VALARM` each. */
+    alarms?: readonly number[];
     stamp: Date;
     sequence?: number;
 }

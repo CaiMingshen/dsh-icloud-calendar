@@ -110,6 +110,11 @@ export interface CreateEventRequest {
   description?: string
   /** Time zone for a timed event whose start carries an offset. */
   timeZone?: string
+  /**
+   * Reminder offsets in minutes before the start, one `VALARM` per entry.
+   * `0` fires at the start time, `1440` one day before. Omit for a silent event.
+   */
+  alarms?: readonly number[]
   /** Supply a UID to make the write idempotent for retries. */
   uid?: string
 }

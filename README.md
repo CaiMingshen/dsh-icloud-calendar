@@ -132,7 +132,7 @@ read -rs -p 'app-specific password: ' P && printf '%s' "$P" | node lib/cli.js lo
 | `calendar_status` | 配置/凭据来源/连通性自检，**不返回密码** |
 | `calendar_list_calendars` | 列出日历（名称、集合 URL、颜色、时区、组件类型）；iCloud 提醒事项列表会标 `supportsEvents=false` |
 | `calendar_list_events` | 按时间窗读事件，**重复日程展开为逐条**，可取消的实例被跳过；返回 `uid` 供删除使用 |
-| `calendar_create_event` | 建事件；两个日期=全天事件（end 为排他），两个带偏移的时间戳=定时事件 |
+| `calendar_create_event` | 建事件；两个日期=全天事件（end 为排他），两个带偏移的时间戳=定时事件；`alarms` 传提醒偏移（分钟，可多个，如 `[0, 10, 1440]`），每个偏移生成一条 `VALARM` 提醒 |
 | `calendar_delete_events` | 删除，**默认干跑**，四道闸门见下 |
 
 ### 删除的四道闸门（针对"一次误删 8 条"）

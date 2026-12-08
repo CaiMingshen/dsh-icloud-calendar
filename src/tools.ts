@@ -138,6 +138,13 @@ export function apply(ctx: Context): void {
             type: 'string',
             description: 'Optional IANA zone (Asia/Shanghai) for a timed event, so the event carries a zone instead of a bare UTC instant.',
           },
+          alarms: {
+            type: 'array',
+            items: { type: 'integer' },
+            description:
+              'Optional reminder offsets in minutes before the start; each entry becomes one display alarm. Use 0 to alert exactly at the start, ' +
+              '10 for ten minutes before, 1440 for the previous day. Omit for an event with no reminder at all.',
+          },
         },
         output,
         timeoutMs: 60_000,
@@ -152,6 +159,7 @@ export function apply(ctx: Context): void {
                 ...(args.location === undefined ? {} : { location: args.location }),
                 ...(args.description === undefined ? {} : { description: args.description }),
                 ...(args.timeZone === undefined ? {} : { timeZone: args.timeZone }),
+                ...(args.alarms === undefined ? {} : { alarms: args.alarms }),
               },
               exec.signal,
             ),

@@ -80,6 +80,22 @@ function booleanFlag(args: ParsedArgs, name: string): boolean {
   return args.flags.get(name) === true
 }
 
+/** Comma-separated integers, e.g. `--alarms 0,10,1440`. */
+function numberListFlag(args: ParsedArgs, name: string): number[] | undefined {
+  const raw = stringFlag(args, name)
+  if (raw === undefined) return undefined
+  const parts = raw.split(',').map((part) => part.trim()).filter((part) => part !== '')
+  if (parts.length === 0) return undefined
+  const values = parts.map((part) => Number(part))
+  if (values.some((value) => !Number.isFinite(value) || value < 0)) {
+    throw new CalendarError(
+      'CALENDAR_INVALID_INPUT',
+      `--${name} takes comma-separated minutes before the start, zero or more (for example 0,10,1440); received ${JSON.stringify(raw)}.`,
+    )
+  }
+  return values
+}
+
 function requireFlag(args: ParsedArgs, name: string, hint: string): string {
   const value = stringFlag(args, name)
   if (value === undefined || value === '') {
@@ -184,7 +200,7 @@ Window flags (events, delete)
 
 add flags
   --summary <title> [--calendar <name>] [--location <text>] [--description <text>]
-  [--time-zone <IANA>]
+  [--time-zone <IANA>] [--alarms <minutes,...>]
 
 delete flags
   --uid <uid> | --summary-equals <exact title>   (exact match only)
@@ -333,6 +349,7 @@ async function main(): Promise<number> {
       const location = stringFlag(args, 'location')
       const description = stringFlag(args, 'description')
       const timeZone = stringFlag(args, 'time-zone')
+      const alarms = numberListFlag(args, 'alarms')
       const created = await withClient(config, store, async (client) => {
         const all = await client.listCalendars({})
         const target = client.resolveCalendar(all, calendar)
@@ -343,6 +360,7 @@ async function main(): Promise<number> {
           ...(location === undefined ? {} : { location }),
           ...(description === undefined ? {} : { description }),
           ...(timeZone === undefined ? {} : { timeZone }),
+          ...(alarms === undefined ? {} : { alarms }),
         })
       })
       print(

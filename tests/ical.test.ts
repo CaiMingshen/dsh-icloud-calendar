@@ -109,6 +109,51 @@ describe('buildEventIcs', () => {
     expect(ics).toContain('DTEND;TZID=Asia/Shanghai:20260105T100000')
   })
 
+  it('writes one VALARM per requested reminder offset', () => {
+    const ics = buildEventIcs({
+      uid: 'abc@test',
+      summary: 'Pay the electricity bill',
+      start: parseInstant('2026-01-05T09:00:00+08:00', 'start'),
+      end: parseInstant('2026-01-05T09:30:00+08:00', 'end'),
+      allDay: false,
+      alarms: [0, 10, 1440],
+      stamp: new Date('2026-01-01T00:00:00Z'),
+    })
+    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(3)
+    expect(ics).toContain('ACTION:DISPLAY')
+    expect(ics).toContain('TRIGGER:-PT0M')
+    expect(ics).toContain('TRIGGER:-PT10M')
+    expect(ics).toContain('TRIGGER:-PT1440M')
+    // The alarm text repeats the summary so the notification is self-explanatory.
+    expect(ics).toContain('DESCRIPTION:Pay the electricity bill')
+  })
+
+  it('writes no VALARM when no reminder was asked for', () => {
+    const ics = buildEventIcs({
+      uid: 'abc@test',
+      summary: 'Silent event',
+      start: parseInstant('2026-01-05T09:00:00+08:00', 'start'),
+      end: parseInstant('2026-01-05T09:30:00+08:00', 'end'),
+      allDay: false,
+      stamp: new Date('2026-01-01T00:00:00Z'),
+    })
+    expect(ics).not.toContain('VALARM')
+  })
+
+  it('rejects a negative alarm offset', () => {
+    expect(() =>
+      buildEventIcs({
+        uid: 'abc@test',
+        summary: 'Bad alarm',
+        start: parseInstant('2026-01-05', 'start'),
+        end: parseInstant('2026-01-06', 'end'),
+        allDay: true,
+        alarms: [-5],
+        stamp: new Date('2026-01-01T00:00:00Z'),
+      }),
+    ).toThrow(/zero or more/)
+  })
+
   it('folds long lines at 75 octets', () => {
     const ics = buildEventIcs({
       uid: 'abc@test',
