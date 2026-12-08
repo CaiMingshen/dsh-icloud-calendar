@@ -388,6 +388,8 @@ export interface BuildEventInput {
   description?: string
   /** IANA zone for a timed event; without it the event is written in UTC. */
   timeZone?: string
+  /** Reminder offsets in minutes before the start; rendered as one `VALARM` each. */
+  alarms?: readonly number[]
   stamp: Date
   sequence?: number
 }
@@ -424,6 +426,20 @@ export function buildEventIcs(input: BuildEventInput): string {
     lines.push(`DESCRIPTION:${escapeText(input.description)}`)
   }
   if (input.sequence !== undefined) lines.push(`SEQUENCE:${input.sequence}`)
+  for (const minutes of input.alarms ?? []) {
+    if (!Number.isFinite(minutes) || minutes < 0) {
+      throw new CalendarError(
+        'CALENDAR_INVALID_INPUT',
+        `Alarm offsets are minutes before the start and must be zero or more, received ${String(minutes)}.`,
+      )
+    }
+    // RFC 5545 DURATION: whole minutes, e.g. PT0M, PT10M, PT1440M.
+    lines.push('BEGIN:VALARM')
+    lines.push('ACTION:DISPLAY')
+    lines.push(`DESCRIPTION:${escapeText(input.summary)}`)
+    lines.push(`TRIGGER:-PT${Math.round(minutes)}M`)
+    lines.push('END:VALARM')
+  }
   lines.push('END:VEVENT', 'END:VCALENDAR')
   return lines.map(foldLine).join('\r\n') + '\r\n'
 }

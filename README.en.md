@@ -54,7 +54,7 @@ Configuration lives in [`examples/cordis.patch.example.yml`](./examples/cordis.p
 | `calendar_status` | Configuration, credential provenance, reachability. Never returns the secret. |
 | `calendar_list_calendars` | Calendars with URL, colour, time zone, component types; iCloud Reminders lists report `supportsEvents=false`. |
 | `calendar_list_events` | Occurrences in a window, recurring series expanded, cancelled instances skipped, `uid` returned for deletes. |
-| `calendar_create_event` | Two dates create an all-day event (exclusive end); two offset-bearing timestamps create a timed event. |
+| `calendar_create_event` | Two dates create an all-day event (exclusive end); two offset-bearing timestamps create a timed event. `alarms` takes reminder offsets in minutes (any number of them, e.g. `[0, 10, 1440]`), one `VALARM` each. |
 | `calendar_delete_events` | Dry run by default; four gates described below. |
 
 ### The four delete gates
