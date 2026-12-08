@@ -1,6 +1,6 @@
 {
   "name": "dsh-icloud-calendar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DeepSeek Harness (DSH) plugin: read and write Apple iCloud Calendar over CalDAV, with a cross-platform credential store, request timeouts/retries, and a confirm-gated delete.",
   "type": "module",
   "license": "MIT",
